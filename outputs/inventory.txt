@@ -1,0 +1,21 @@
+PFTL ML-KEM implicit-rejection inventory
+pinned source: postfiatorg/postfiatl1v2 @ e1bdf889
+ACVP vectors: vsId 42 revision FIPS203 commit c719d09ba78c
+fips203 crate: 0.4.3
+
+ML-KEM sites: 2 (shielded payments ML-KEM-1024; X-Wing ML-KEM-768)
+ML-KEM in consensus/network/crypto_provider/programs: 0 hits
+ML-KEM-512: EK 800 DK 1632 CT 768 SSK 32
+ML-KEM-768: EK 1184 DK 2400 CT 1088 SSK 32
+ML-KEM-1024: EK 1568 DK 3168 CT 1568 SSK 32
+KAT keyGen passed: 75/75
+KAT encapsulation passed: 75/75
+KAT decapsulation passed: 30/30
+KAT key checks passed: 60/60
+rejection trials passed: 9/9
+scan cases passed: 8/8
+key-exchange hits classified: 10 ({'ed25519_point': 1, 'monero_ecdh_info': 6, 'xwing_internal': 3})
+crate ek modulus check: True
+crate dk hash check: True
+
+checks passed: 141/141 (0 failed, 0 skipped)

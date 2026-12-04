@@ -1,0 +1,91 @@
+{
+  "acvp": {
+    "commit": "c719d09ba78c58c8a2083f0967c23fafb2e088bc",
+    "decapsulation_cases": 30,
+    "encapsulation_cases": 75,
+    "key_check_cases": 60,
+    "keygen_cases": 75,
+    "revision": "FIPS203",
+    "total_cases": 240,
+    "vsid": 42
+  },
+  "checks": {
+    "failed": 0,
+    "failed_ids": [],
+    "passed": 141,
+    "skipped": 0,
+    "total": 141
+  },
+  "crate": {
+    "dk_hash_check": true,
+    "ek_modulus_check": true
+  },
+  "decap_classification": {
+    "ML-KEM-1024": {
+      "one_bit_last_byte": true,
+      "rejected": 5,
+      "rejected_tcids": [
+        97,
+        100,
+        102,
+        103,
+        105
+      ],
+      "valid": 5
+    },
+    "ML-KEM-512": {
+      "one_bit_last_byte": true,
+      "rejected": 5,
+      "rejected_tcids": [
+        76,
+        78,
+        79,
+        82,
+        83
+      ],
+      "valid": 5
+    },
+    "ML-KEM-768": {
+      "one_bit_last_byte": true,
+      "rejected": 5,
+      "rejected_tcids": [
+        87,
+        90,
+        91,
+        93,
+        95
+      ],
+      "valid": 5
+    }
+  },
+  "fips203": {
+    "tarball_sha256": "c8bdb6454f692ca2a2b45cd554c6828c639d7f9c968cf83a678899ec4443a280",
+    "version": "0.4.3"
+  },
+  "fips203_pdf_sha256": "fe1f12f32a7e44ec9fdebbf400cda843a40b506dee676725234dc6f7923b6cac",
+  "harness": "audit/run_audit.py (stdlib only; reads the checkout as text, never runs git)",
+  "kat": {
+    "passed": 240,
+    "total": 240
+  },
+  "kex_hits": 10,
+  "pack": "PFTL ML-KEM implicit-rejection evidence pack",
+  "pin": {
+    "commit": "e1bdf889ee4fca04b5008b5d180a9f40c409411d",
+    "commit_short": "e1bdf889",
+    "head_verified": true,
+    "source_files": 16,
+    "source_files_total": 16,
+    "subject": "Orchard: fix two under-constrained circuit gates, behind an activation height (swap v5, private egress v3) (#497)"
+  },
+  "rejection": {
+    "trials_passed": 9,
+    "trials_total": 9,
+    "wrong_length_rejected": true
+  },
+  "scan": {
+    "passed": 8,
+    "total": 8
+  },
+  "source_files_read": 16
+}

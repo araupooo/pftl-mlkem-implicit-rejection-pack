@@ -1,0 +1,326 @@
+=== pftl mlkem implicit-rejection pack ===
+pack: . (relative path; absolute paths are never printed)
+python: Python 3.12.3
+
+pinned source: postfiatorg/postfiatl1v2 @ e1bdf889
+source dir: (resolved; absolute paths are never printed)
+
+--- 1. self-tests (unedited log -> outputs/selftest.log) ---
+self-test exit code: 0
+=== mlkem implicit-rejection harness self-tests ===
+  PASS ntt round-trip (random poly)
+  PASS ntt(constant 1) is [1,0,1,0,...] (incomplete NTT)
+  PASS ntt_inv(ntt(constant 1)) is constant 1
+  PASS byte_encode/decode round-trip d=1
+  PASS byte_encode/decode round-trip d=4
+  PASS byte_encode/decode round-trip d=5
+  PASS byte_encode/decode round-trip d=10
+  PASS byte_encode/decode round-trip d=11
+  PASS byte_encode/decode round-trip d=12
+  PASS byte_decode(12) reduces mod q
+  PASS compress(decompress(y)) == y for d=1
+  PASS compress(decompress(y)) == y for d=4
+  PASS compress(decompress(y)) == y for d=5
+  PASS compress(decompress(y)) == y for d=10
+  PASS compress(decompress(y)) == y for d=11
+  PASS compress(0) == 0 and decompress(0) == 0
+  PASS ML-KEM-512 encaps/decaps round-trip
+  PASS ML-KEM-512 ek/dk lengths match FIPS 203 Table 3
+  PASS ML-KEM-512 ek_valid and dk_valid accept the fresh keys
+  PASS ML-KEM-512 corrupted ct -> J(z||c') != sender K
+  PASS ML-KEM-512 rejection key is deterministic
+  PASS ML-KEM-512 ek_valid rejects a non-canonical ek
+  PASS ML-KEM-512 dk_valid rejects a corrupted stored hash
+  PASS ML-KEM-768 encaps/decaps round-trip
+  PASS ML-KEM-768 ek/dk lengths match FIPS 203 Table 3
+  PASS ML-KEM-768 ek_valid and dk_valid accept the fresh keys
+  PASS ML-KEM-768 corrupted ct -> J(z||c') != sender K
+  PASS ML-KEM-768 rejection key is deterministic
+  PASS ML-KEM-768 ek_valid rejects a non-canonical ek
+  PASS ML-KEM-768 dk_valid rejects a corrupted stored hash
+  PASS ML-KEM-1024 encaps/decaps round-trip
+  PASS ML-KEM-1024 ek/dk lengths match FIPS 203 Table 3
+  PASS ML-KEM-1024 ek_valid and dk_valid accept the fresh keys
+  PASS ML-KEM-1024 corrupted ct -> J(z||c') != sender K
+  PASS ML-KEM-1024 rejection key is deterministic
+  PASS ML-KEM-1024 ek_valid rejects a non-canonical ek
+  PASS ML-KEM-1024 dk_valid rejects a corrupted stored hash
+  PASS AES-256 FIPS 197 block vector
+  PASS GCM empty plaintext tag (NIST)
+  PASS GCM 16 zero bytes (NIST)
+  PASS GCM decrypt round-trip
+  PASS GCM decrypt rejects a bad tag
+  PASS HMAC-SHA-384 RFC 4231 test case 1
+  PASS derive_aead_key_nonce is deterministic
+  PASS derive_aead_key_nonce binds the KEM ciphertext
+  PASS derive_aead_key_nonce binds the shared secret
+  PASS coin_commit is deterministic, 48 bytes
+  PASS coin_commit changes with the value
+  PASS find_line returns the first match (1-based)
+  PASS find_line returns None when absent
+  PASS find_all_lines lists every match
+  PASS read_head_sha missing .git -> None
+  PASS read_head_sha detached HEAD
+  PASS read_head_sha branch ref (loose)
+  PASS read_head_sha branch ref (packed-refs)
+  PASS read_head_sha other SHA is returned as-is
+
+RESULT: all 56 self-tests PASSED
+
+--- 2. run the ML-KEM harness (unedited log -> outputs/audit.log) ---
+harness exit code: 0
+=== mlkem implicit-rejection audit ===
+pack: . (relative path; absolute paths are never printed)
+python: 3.12.3
+
+CHECK pin/head PASS — pinned HEAD is e1bdf889 — HEAD e1bdf889ee4fca04b5008b5d180a9f40c409411d
+CHECK pin/source-files PASS — all harness source files exist — 16/16 present
+
+CHECK tables/sizes-512 PASS — ML-KEM-512 implementation sizes match FIPS 203 Table 3 — {'ek': 800, 'dk': 1632, 'ct': 768, 'ssk': 32}
+CHECK tables/params-512 PASS — ML-KEM-512 implementation parameters match FIPS 203 Table 2 — {'k': 2, 'eta1': 3, 'eta2': 2, 'du': 10, 'dv': 4}
+CHECK tables/sizes-768 PASS — ML-KEM-768 implementation sizes match FIPS 203 Table 3 — {'ek': 1184, 'dk': 2400, 'ct': 1088, 'ssk': 32}
+CHECK tables/params-768 PASS — ML-KEM-768 implementation parameters match FIPS 203 Table 2 — {'k': 3, 'eta1': 2, 'eta2': 2, 'du': 10, 'dv': 4}
+CHECK tables/sizes-024 PASS — ML-KEM-1024 implementation sizes match FIPS 203 Table 3 — {'ek': 1568, 'dk': 3168, 'ct': 1568, 'ssk': 32}
+CHECK tables/params-024 PASS — ML-KEM-1024 implementation parameters match FIPS 203 Table 2 — {'k': 4, 'eta1': 2, 'eta2': 2, 'du': 11, 'dv': 5}
+CHECK tables/failure-rates PASS — decapsulation-failure rates match FIPS 203 §3.2 Table 1 — {'ML-KEM-512': -138.8, 'ML-KEM-768': -164.8, 'ML-KEM-1024': -174.8}
+CHECK tables/wire PASS — wire sizes match wire.rs (1568 / 86 / 102 / 1670) — {'kem_ct_bytes': 1568, 'note_pt_bytes': 86, 'note_ct_bytes': 102, 'env_bytes': 1670}
+CHECK tables/xwing PASS — X-Wing sizes match message-protocol.js:27-28 — {'pubkey_bytes': 1216, 'ciphertext_bytes': 1120, 'mlkem768_ek': 1184, 'mlkem768_ct': 1088, 'x25519': 32}
+CHECK tables/delivery PASS — delivery.rs expectations are 1 flip / 256x16 = 4096 trials — flips=1 trials=4096
+CHECK tables/crate PASS — crate expectations: ek modulus check yes, dk hash check yes
+CHECK tables/negative-trials PASS — negative-ciphertext trial count is 3 (bytes 0 / mid / last)
+
+CHECK kat/meta-ML-KEM-keyGe PASS — ACVP ML-KEM-keyGen-FIPS203_prompt.json is vsId 42 / FIPS203 — vsId 42, revision FIPS203
+CHECK kat/meta-ML-KEM-keyGe PASS — ACVP ML-KEM-keyGen-FIPS203_expectedResults.json is vsId 42 / FIPS203 — vsId 42, revision FIPS203
+CHECK kat/meta-ML-KEM-encap PASS — ACVP ML-KEM-encapDecap-FIPS203_prompt.json is vsId 42 / FIPS203 — vsId 42, revision FIPS203
+CHECK kat/meta-ML-KEM-encap PASS — ACVP ML-KEM-encapDecap-FIPS203_expectedResults.json is vsId 42 / FIPS203 — vsId 42, revision FIPS203
+CHECK kat/count-keygen-512 PASS — ACVP keygen ML-KEM-512 case count is 25 — counted 25
+CHECK kat/count-keygen-768 PASS — ACVP keygen ML-KEM-768 case count is 25 — counted 25
+CHECK kat/count-keygen-024 PASS — ACVP keygen ML-KEM-1024 case count is 25 — counted 25
+CHECK kat/count-encapsulation-512 PASS — ACVP encapsulation ML-KEM-512 case count is 25 — counted 25
+CHECK kat/count-encapsulation-768 PASS — ACVP encapsulation ML-KEM-768 case count is 25 — counted 25
+CHECK kat/count-encapsulation-024 PASS — ACVP encapsulation ML-KEM-1024 case count is 25 — counted 25
+CHECK kat/count-decapsulation-512 PASS — ACVP decapsulation ML-KEM-512 case count is 10 — counted 10
+CHECK kat/count-decapsulation-768 PASS — ACVP decapsulation ML-KEM-768 case count is 10 — counted 10
+CHECK kat/count-decapsulation-024 PASS — ACVP decapsulation ML-KEM-1024 case count is 10 — counted 10
+CHECK kat/count-decapsulationKeyCheck-512 PASS — ACVP decapsulationKeyCheck ML-KEM-512 case count is 10 — counted 10
+CHECK kat/count-decapsulationKeyCheck-768 PASS — ACVP decapsulationKeyCheck ML-KEM-768 case count is 10 — counted 10
+CHECK kat/count-decapsulationKeyCheck-024 PASS — ACVP decapsulationKeyCheck ML-KEM-1024 case count is 10 — counted 10
+CHECK kat/count-encapsulationKeyCheck-512 PASS — ACVP encapsulationKeyCheck ML-KEM-512 case count is 10 — counted 10
+CHECK kat/count-encapsulationKeyCheck-768 PASS — ACVP encapsulationKeyCheck ML-KEM-768 case count is 10 — counted 10
+CHECK kat/count-encapsulationKeyCheck-024 PASS — ACVP encapsulationKeyCheck ML-KEM-1024 case count is 10 — counted 10
+CHECK kat/keygen-512 PASS — keyGen KAT ML-KEM-512: 25/25 match — 25/25
+CHECK kat/keygen-768 PASS — keyGen KAT ML-KEM-768: 25/25 match — 25/25
+CHECK kat/keygen-024 PASS — keyGen KAT ML-KEM-1024: 25/25 match — 25/25
+CHECK kat/encapsulation-512 PASS — encapsulation KAT ML-KEM-512: 25/25 match — 25/25
+CHECK kat/encapsulation-768 PASS — encapsulation KAT ML-KEM-768: 25/25 match — 25/25
+CHECK kat/encapsulation-024 PASS — encapsulation KAT ML-KEM-1024: 25/25 match — 25/25
+CHECK kat/decapsulation-512 PASS — decapsulation KAT ML-KEM-512: 10/10 match — 10/10
+CHECK kat/decapsulation-768 PASS — decapsulation KAT ML-KEM-768: 10/10 match — 10/10
+CHECK kat/decapsulation-024 PASS — decapsulation KAT ML-KEM-1024: 10/10 match — 10/10
+CHECK kat/decapsulationKeyCheck-512 PASS — decapsulationKeyCheck KAT ML-KEM-512: 10/10 match — 10/10
+CHECK kat/encapsulationKeyCheck-512 PASS — encapsulationKeyCheck KAT ML-KEM-512: 10/10 match — 10/10
+CHECK kat/decapsulationKeyCheck-768 PASS — decapsulationKeyCheck KAT ML-KEM-768: 10/10 match — 10/10
+CHECK kat/encapsulationKeyCheck-768 PASS — encapsulationKeyCheck KAT ML-KEM-768: 10/10 match — 10/10
+CHECK kat/decapsulationKeyCheck-024 PASS — decapsulationKeyCheck KAT ML-KEM-1024: 10/10 match — 10/10
+CHECK kat/encapsulationKeyCheck-024 PASS — encapsulationKeyCheck KAT ML-KEM-1024: 10/10 match — 10/10
+CHECK kat/total PASS — all 240 ACVP cases match — 240/240
+CHECK kat/decap-mix-512 PASS — ML-KEM-512 decap VAL: 5 valid + 5 implicitly-rejected — valid=5 rejected=5
+CHECK kat/decap-onebit-512 PASS — ML-KEM-512 rejected vectors differ from re-encryption by exactly one bit in the last byte — rejected tcIds: [76, 78, 79, 82, 83]
+CHECK kat/decap-mix-768 PASS — ML-KEM-768 decap VAL: 5 valid + 5 implicitly-rejected — valid=5 rejected=5
+CHECK kat/decap-onebit-768 PASS — ML-KEM-768 rejected vectors differ from re-encryption by exactly one bit in the last byte — rejected tcIds: [87, 90, 91, 93, 95]
+CHECK kat/decap-mix-024 PASS — ML-KEM-1024 decap VAL: 5 valid + 5 implicitly-rejected — valid=5 rejected=5
+CHECK kat/decap-onebit-024 PASS — ML-KEM-1024 rejected vectors differ from re-encryption by exactly one bit in the last byte — rejected tcIds: [97, 100, 102, 103, 105]
+
+CHECK rejection/512-valid PASS — ML-KEM-512 known-valid encapsulation decapsulates to the sender K — baseline holds
+CHECK rejection/512-off0 PASS — ML-KEM-512 corrupted ct byte 0 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/512-off384 PASS — ML-KEM-512 corrupted ct byte 384 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/512-off767 PASS — ML-KEM-512 corrupted ct byte 767 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/768-valid PASS — ML-KEM-768 known-valid encapsulation decapsulates to the sender K — baseline holds
+CHECK rejection/768-off0 PASS — ML-KEM-768 corrupted ct byte 0 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/768-off544 PASS — ML-KEM-768 corrupted ct byte 544 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/768-off1087 PASS — ML-KEM-768 corrupted ct byte 1087 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/024-valid PASS — ML-KEM-1024 known-valid encapsulation decapsulates to the sender K — baseline holds
+CHECK rejection/024-off0 PASS — ML-KEM-1024 corrupted ct byte 0 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/024-off784 PASS — ML-KEM-1024 corrupted ct byte 784 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/024-off1567 PASS — ML-KEM-1024 corrupted ct byte 1567 -> Kbar == J(z||c'), != K — Kbar match: True; != sender K: True
+CHECK rejection/wrong-length PASS — wrong-length ciphertext is rejected by the length check
+CHECK rejection/total PASS — all 9 rejection trials pass — 9/9
+
+CHECK scan/valid-opens PASS — scan valid-opens -> Some — got Some
+CHECK scan/kem-corrupt-changes-ss PASS — corrupted KEM ct yields a different shared secret — ss differs; equals J(z||c')
+CHECK scan/kem-corrupt-changes-aead-key PASS — corrupted KEM ct yields a different AEAD key
+CHECK scan/kem-ct-corrupt-byte0 PASS — scan kem-ct-corrupt-byte0 -> None — got None
+CHECK scan/kem-ct-corrupt-byte700 PASS — scan kem-ct-corrupt-byte700 -> None — got None
+CHECK scan/kem-ct-corrupt-byte1567 PASS — scan kem-ct-corrupt-byte1567 -> None — got None
+CHECK scan/aead-tail-corrupt PASS — scan aead-tail-corrupt -> None — got None
+CHECK scan/wrong-key PASS — scan wrong-key -> None — got None
+CHECK scan/wrong-coin PASS — scan wrong-coin -> None — got None
+CHECK scan/foreign-note PASS — scan foreign-note -> None — got None
+CHECK scan/deterministic PASS — scanning the same envelope twice agrees
+CHECK scan/total PASS — all 8 scan cases pass — 8/8
+
+CHECK src/pay-ek-len PASS — payment.rs:32 KEM_EK_BYTES = EK_LEN — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:32 (expected 32)
+CHECK src/pay-dk-len PASS — payment.rs:33 KEM_DK_BYTES = DK_LEN — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:33 (expected 33)
+CHECK src/pay-kem-seed PASS — payment.rs:47 kem_seed field (64 B) — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:47 (expected 47)
+CHECK src/pay-keygen PASS — payment.rs:66 keygen_from_seed(d, z) — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:66 (expected 66)
+CHECK src/pay-scan-fn PASS — payment.rs:87 try_scan_output — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:87 (expected 87)
+CHECK src/pay-try-decaps PASS — payment.rs:96 dk.try_decaps(&ct) — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:96 (expected 96)
+CHECK src/pay-derive-fn PASS — payment.rs:123 derive_aead_key_nonce — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:123 (expected 123)
+CHECK src/pay-key-label PASS — payment.rs:136 PFT-SH-KEM-KEY-V2 label — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:136 (expected 136)
+CHECK src/pay-nonce-label PASS — payment.rs:137 PFT-SH-KEM-NONCE-V2 label — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:137 (expected 137)
+CHECK src/pay-seal-fn PASS — payment.rs:142 seal_stealth_envelope — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:142 (expected 142)
+CHECK src/pay-encaps-seed PASS — payment.rs:153 encaps_from_seed(m_seed) — tools/pft-binius-shielded-pq/rust-prover/src/payment.rs:153 (expected 153)
+CHECK src/pay-no-zeroize PASS — ShieldedWallet carries no Zeroize derive (payment.rs) — 0 Zeroize hits
+CHECK src/wire-ct PASS — wire.rs:27 KEM_CT_BYTES = 1568 — tools/pft-binius-shielded-pq/rust-prover/src/wire.rs:27 (expected 27)
+CHECK src/wire-pt PASS — wire.rs:28 NOTE_PT_BYTES = 86 — tools/pft-binius-shielded-pq/rust-prover/src/wire.rs:28 (expected 28)
+CHECK src/wire-ct2 PASS — wire.rs:29 NOTE_CT_BYTES = 102 — tools/pft-binius-shielded-pq/rust-prover/src/wire.rs:29 (expected 29)
+CHECK src/wire-env PASS — wire.rs:30 ENV_BYTES = 1670 — tools/pft-binius-shielded-pq/rust-prover/src/wire.rs:30 (expected 30)
+CHECK src/keys-kem-label PASS — keys.rs:67 kem label (deterministic seed) — crates/privacy_binius_wallet/src/keys.rs:67 (expected 67)
+CHECK src/keys-no-zeroize PASS — keys.rs derive() carries no Zeroize handling — 0 Zeroize hits
+CHECK src/wallet-rescan PASS — wallet.rs:393 rescan calls try_scan_output — crates/privacy_binius_wallet/src/wallet.rs:393 (expected 393)
+CHECK src/kdf-role PASS — unified_kdf.rs:27 PQ_WALLET_ROLE_KEM — crates/wallet_wasm/src/unified_kdf.rs:27 (expected 27)
+CHECK src/kdf-expand PASS — unified_kdf.rs:313 kem expand (64 B) — crates/wallet_wasm/src/unified_kdf.rs:313 (expected 313)
+CHECK src/kdf-zeroizing PASS — unified_kdf.rs stores scan_kem_seed as Zeroizing — Zeroizing<[u8; 64]> present
+CHECK src/addr-encode PASS — pq_address.rs:17 encode (1568-byte ek) — crates/types/src/pq_address.rs:17 (expected 17)
+CHECK src/pool-comment PASS — pq_pool_state.rs:66 envelope comment — crates/node/src/pq_pool_state.rs:66 (expected 66)
+CHECK src/cargo-fips203 PASS — rust-prover Cargo.toml:23 fips203 0.4.3 — tools/pft-binius-shielded-pq/rust-prover/Cargo.toml:23 (expected 23)
+CHECK src/cargo-lock PASS — workspace Cargo.lock:1460 pins fips203 0.4.3 + tarball checksum — Cargo.lock:1460
+CHECK src/delivery-corrupt PASS — delivery.rs corrupts only the LAST envelope byte (AEAD tail) — delivery.rs:33
+CHECK src/delivery-no-kem-flip PASS — no delivery.rs test flips a byte inside the KEM ciphertext — 1 flip(s); 0 KEM-ct references
+CHECK src/delivery-page PASS — delivery.rs scan_a_page: 256 outputs x 16 passes (4096 trials)
+CHECK src/go-tryopen PASS — go-verifier main.go:53 tryOpen — tools/pft-binius-shielded-pq/go-verifier/cmd/delivery/main.go:53 (expected 53)
+CHECK src/go-decaps PASS — go-verifier main.go:56 Decapsulate(ctKem) — tools/pft-binius-shielded-pq/go-verifier/cmd/delivery/main.go:56 (expected 56)
+CHECK src/go-ek-crosscheck PASS — Go verifier cross-checks the Rust EK (FIPS-203 mismatch error)
+CHECK src/js-xwing-pk PASS — message-protocol.js:27 XWING_PUBKEY_BYTES — wallet-proxy/message-protocol.js:27 (expected 27)
+CHECK src/js-xwing-ct PASS — message-protocol.js:28 XWING_CIPHERTEXT_BYTES — wallet-proxy/message-protocol.js:28 (expected 28)
+CHECK src/js-legacy PASS — message-protocol.js:127 LEGACY cipher suite — wallet-proxy/message-protocol.js:127 (expected 127)
+CHECK src/js-keypair PASS — message-protocol.js:1430 keypair generator — wallet-proxy/message-protocol.js:1430 (expected 1430)
+CHECK src/js-decapwrap PASS — message-protocol.js:1742 decapWrap — wallet-proxy/message-protocol.js:1742 (expected 1742)
+CHECK src/js-decap-call PASS — message-protocol.js:1756 decap call — wallet-proxy/message-protocol.js:1756 (expected 1756)
+CHECK src/js-sealed-decap PASS — message-protocol.js:1768 SEALED trial decap — wallet-proxy/message-protocol.js:1768 (expected 1768)
+CHECK src/js-sealed-tag PASS — message-protocol.js:1773 sealed tag check — wallet-proxy/message-protocol.js:1773 (expected 1773)
+CHECK src/js-sealed-trycatch PASS — SEALED scanner wraps decapWrap in try/catch (dead for KEM failures) — try/catch around decapWrap present
+CHECK src/js-no-throw-decap PASS — decapWrap calls xwing.decapsulate with no KEM error path
+CHECK src/js-noble PASS — wallet-proxy package.json:10 @noble/post-quantum 0.7.1 — wallet-proxy/package.json:10 (expected 10)
+CHECK src/spec-xwing PASS — message-protocol-v1.md:226 X-Wing sealing spec — docs/specs/message-protocol-v1.md:226 (expected 226)
+CHECK src/spec-kek-info PASS — spec binds the wrap KEK to recipient_key_id
+CHECK src/spec-key-bootstrap PASS — spec derives X-Wing keys deterministically from master entropy
+CHECK src/proto-wrap PASS — message.proto:176 RecipientWrap — proto/postfiat/message/v1/message.proto:176 (expected 176)
+CHECK src/proto-header PASS — message.proto:194 XWingEncryptionHeader — proto/postfiat/message/v1/message.proto:194 (expected 194)
+CHECK src/no-mlkem-consensus PASS — no ML-KEM symbols in consensus/network/crypto_provider/programs — 0 hit(s)
+
+CHECK crate/rejection-kbar PASS — ml_kem.rs decaps computes k_bar = J(z||c) — marker present: k_bar = j(z.try_into().unwrap(), ct)
+CHECK crate/rejection-select PASS — ml_kem.rs selects K' vs Kbar with conditional_assign — marker present: k_prime.conditional_assign(&k_bar, ct.ct_ne(&c_prime))
+CHECK crate/rejection-doc PASS — ml_kem.rs Alg 21 doc: implicit rejection — marker present: Implements implicit rejection for invalid ciphertexts.
+CHECK crate/j-fn PASS — helpers.rs fn j is SHAKE256(z||c) — marker present: pub(crate) fn j(z: &[u8; 32], ct: &[u8]) -> [u8; 32]
+CHECK crate/constant-time PASS — lib.rs constant-time claim (dudect/ct_cm4) — marker present: confirmed as constant-time (outside of
+CHECK crate/dk-hash-check PASS — lib.rs DecapsKey::try_from_bytes verifies H(ek) — marker present: h(ek) == dk[(len_dk_pke + len_ek_pke)..(len_dk_pke + len_ek_
+CHECK crate/ek-modulus-check PASS — EncapsKey::try_from_bytes performs the §7.2 modulus check — byte_decode(12)? propagates; byte_decode validates < q
+CHECK crate/noncanonical-ek-rejected PASS — crate try_from_bytes rejects a non-canonical ek (coeff 4095) — crate model accepts: False
+CHECK crate/noncanonical-ek-spec-rejects PASS — FIPS 203 §7.2 check rejects the same non-canonical ek — ek_valid: False
+
+CHECK kex/all-classified PASS — every X25519/ECDH hit is classified (no standalone DH) — 10 hits; unclassified: []
+CHECK kex/no-dh-call PASS — no Diffie-Hellman call exists in the inventoried trees — 0 diffie_hellman/DiffieHellman hits
+
+
+RESULT: all 141 checks PASSED (0 skipped)
+
+--- 3. regenerate deterministic manifests (snapshot transcripts pending) ---
+wrote SHA256SUMS (28 files)
+a25707796c2d94b542060cf618d1ac6cc8339832591a7df0df270efbd2194000  ./.github/workflows/reproduce.yml
+b4788ee602835ac0bd02fa350410bfa7bb57bbce4daa57508684544d0512c419  ./.gitignore
+4e8d97156a1e7f4ec7591d69f6d0cd2c9232c0afc435ead670efc7bbd96fc100  ./CITATIONS.md
+7f3f56d6a3283415aa1bd31e14c924da395291857f8403a2542005e8c1e9b0ee  ./LICENSE
+d3328662e3ccd9213476519a2a981bf8d24a2128f99cee1abe9efc9e50ffb572  ./audit/aesgcm.py
+dd6e4797d30177bbc27f8dbb26f25b37f61beb1e797f08a5a6bdcc3faa4ae290  ./audit/fixtures/fips203-0.4.3-excerpts.txt
+47709884b4d8b462f5fa7de8b5f88a06b9a774e223c55f32c004351c65fcf122  ./audit/kat_vectors/ML-KEM-encapDecap-FIPS203_expectedResults.json
+ace9bd00814c71c9b1043438533c28c81f57b880d795ff1ab0d0b5a5edc2f29d  ./audit/kat_vectors/ML-KEM-encapDecap-FIPS203_prompt.json
+f88e02c023e01202529f4701fcfd81426ba6a074c0d2a64df044fbadf01e170f  ./audit/kat_vectors/ML-KEM-keyGen-FIPS203_expectedResults.json
+41fba17a98bd1f1964b0aadc5ea0c719a25c2a147a953a8671e55a5008363fec  ./audit/kat_vectors/ML-KEM-keyGen-FIPS203_prompt.json
+ed0e74c57cadf2776b1145a9769aaa67d109b46e028b247587cc6d90d873b90d  ./audit/mlkem.py
+8c769c2997296bedf48773d6f8f27dc6fefdd75190f5ebcc31fe27f4bd1c184a  ./audit/parameters.py
+87040c32352aec75b1d4f7c2399df584286c40376f1ccaab3f4fbc7db13100f4  ./audit/run_audit.py
+1237a4244afa8697352861ce355ef21e10a22559ef57bded3d21c4d720d799c1  ./audit/selftest.py
+cab399848be995c37654c359e7b10f07d6c07112a2475c7355e6de826ea9170c  ./outputs/audit.log
+eedb056e0fd0cc6d225ae5a80e3b61b9ca692233a115ab8b147268fe3eef86c4  ./outputs/inventory.txt
+cbacb544bd3807ca5d1f0005f60421b94b558ba230c8fb36479d36886dea500a  ./outputs/provenance.json
+21e22c1aa69abdfd0fe2f97512e8269e751e829ca5871bb67eb78c54cb6223b8  ./outputs/results.json
+47cf7f0e75a6831031b804dc1d52b6cac346abb85b39af9c4a98c450fbf9e5e1  ./outputs/selftest.log
+c4ef849089fb18a8e2d4e21006cb360f5d7ee296004733dca6207471fa492b64  ./research/research-report.md
+634dee6f1c1ddb86182adb5569a9b7ff43f49f657d2feefccb20da91dd3ae43c  ./scripts/check_claims.py
+5330c94f6da178f961803a9cc1285cfd284304665e9290ec9414496193686e3b  ./scripts/check_narrative.py
+160bf888f1e3c6291102b2b6d1b8f56e560e70033f5dff53670a417ab210df81  ./scripts/clean_reproduce.sh
+03cbd68eee62f8de744063381773a012fe6b295fc8214a30193131b7d8edcea9  ./scripts/make_manifests.sh
+eff61b9b8972a1e30d2a6637d243e6a792d4cdcb8171a19f9ab211fcd80d6c9d  ./scripts/mutation_tests.py
+641997c5e16df732249437e43ba6db0e2ce80a51ab385b54b8af9ba4b1b20d43  ./scripts/run_all.sh
+2e088c306405c155a2c3c2efc72f0b933f2cf99f39a26911409389f1aba3445c  ./scripts/sync_narrative.py
+3c85aa50efa6ee696f1ec791ea4f32289f484a53a53c9bec172135e4445244d9  ./scripts/verify_digests.sh
+wrote outputs/SHA256SUMS (5 files)
+21e22c1aa69abdfd0fe2f97512e8269e751e829ca5871bb67eb78c54cb6223b8  results.json
+eedb056e0fd0cc6d225ae5a80e3b61b9ca692233a115ab8b147268fe3eef86c4  inventory.txt
+cbacb544bd3807ca5d1f0005f60421b94b558ba230c8fb36479d36886dea500a  provenance.json
+47cf7f0e75a6831031b804dc1d52b6cac346abb85b39af9c4a98c450fbf9e5e1  selftest.log
+cab399848be995c37654c359e7b10f07d6c07112a2475c7355e6de826ea9170c  audit.log
+wrote outputs/SNAPSHOT-SHA256SUMS (7 files)
+5a1a354b4acfd94d83d0a41d152e6c3170495ae096d7cd17066f13239ea71ab4  reports/claim-index.md
+5f9dbcc14f87d25fe8240c80c0a8806164327c61c6ca03c6267096e1b9deadab  README.md
+694836fcada4f0c84ce60f85e89c2d065f8e00270f196522d36b0806d8b25e8d  reports/failure-modes.md
+6b34de39e97af37b898054e0a4c058fcdccffea8a7cc9eddfdaad7a72251ee50  index.html
+d7289f0c7b17370fb6cb5c8005040a2e4b6359f2951bd44f5a913126a69f1f04  reports/inventory.md
+e519978929aae43935e81d3aa113a368dd68f209e792a46f505ab2f7a48ade54  reports/remediation-guide.md
+f9de4418fefa94139e94e5bee2c10191a6839908143a32902798f24fc4517004  reports/gap-analysis.md
+wrote MANIFESTS.md
+
+--- 4. verify digests (root + per-outputs; snapshot skipped mid-run) ---
+--- root manifest ---
+./.github/workflows/reproduce.yml: OK
+./.gitignore: OK
+./CITATIONS.md: OK
+./LICENSE: OK
+./audit/aesgcm.py: OK
+./audit/fixtures/fips203-0.4.3-excerpts.txt: OK
+./audit/kat_vectors/ML-KEM-encapDecap-FIPS203_expectedResults.json: OK
+./audit/kat_vectors/ML-KEM-encapDecap-FIPS203_prompt.json: OK
+./audit/kat_vectors/ML-KEM-keyGen-FIPS203_expectedResults.json: OK
+./audit/kat_vectors/ML-KEM-keyGen-FIPS203_prompt.json: OK
+./audit/mlkem.py: OK
+./audit/parameters.py: OK
+./audit/run_audit.py: OK
+./audit/selftest.py: OK
+./outputs/audit.log: OK
+./outputs/inventory.txt: OK
+./outputs/provenance.json: OK
+./outputs/results.json: OK
+./outputs/selftest.log: OK
+./research/research-report.md: OK
+./scripts/check_claims.py: OK
+./scripts/check_narrative.py: OK
+./scripts/clean_reproduce.sh: OK
+./scripts/make_manifests.sh: OK
+./scripts/mutation_tests.py: OK
+./scripts/run_all.sh: OK
+./scripts/sync_narrative.py: OK
+./scripts/verify_digests.sh: OK
+--- per-outputs manifest ---
+results.json: OK
+inventory.txt: OK
+provenance.json: OK
+selftest.log: OK
+audit.log: OK
+--- snapshot manifest SKIPPED (mid-run; see header) ---
+
+--- 5. mutation tests (broken source must FAIL) ---
+=== mutation tests (broken source must FAIL) ===
+  baseline (unmutated fixture): harness exit 0; failed: (none); skipped: ['pin/head']
+  DETECTED claim_citation_corrupted (payment.rs:96 try_decaps renamed): harness exit 1; failed checks: ['src/pay-try-decaps'] (expected marker: src/pay-try-decaps)
+  DETECTED static_source_check_removed (delivery.rs corrupt line deleted): harness exit 1; failed checks: ['src/delivery-corrupt', 'src/delivery-no-kem-flip'] (expected marker: src/delivery-corrupt)
+  DETECTED delivery_page_count_wrong (1..=256 -> 1..=255): harness exit 1; failed checks: ['src/delivery-page'] (expected marker: src/delivery-page)
+  DETECTED kat_vector_byte_flipped (first keyGen expected ek): harness exit 1; failed checks: ['kat/keygen-512', 'kat/total'] (expected marker: kat/keygen-512)
+  DETECTED rejection_equality_broken (decaps returns K' always): harness exit 1; failed checks: ['kat/decapsulation-512', 'kat/decapsulation-768', 'kat/decapsulation-024', 'kat/total', 'rejection/512-off0', 'rejection/512-off384', 'rejection/512-off767', 'rejection/768-off0', 'rejection/768-off544', 'rejection/768-off1087', 'rejection/024-off0', 'rejection/024-off784', 'rejection/024-off1567', 'rejection/total', 'scan/kem-corrupt-changes-ss'] (expected marker: rejection/512-off0)
+  DETECTED fips_table_size_wrong (EXPECTED ML-KEM-1024 ct 1568 -> 1567): harness exit 1; failed checks: ['tables/sizes-024'] (expected marker: tables/sizes-024)
+  DETECTED noncanonical_ek_spec_accepted (ek_valid returns True): harness exit 1; failed checks: ['kat/encapsulationKeyCheck-512', 'kat/encapsulationKeyCheck-768', 'kat/encapsulationKeyCheck-024', 'kat/total', 'crate/noncanonical-ek-spec-rejects'] (expected marker: crate/noncanonical-ek-spec-rejects)
+  DETECTED expected_count_wrong (ACVP_COUNTS keygen 512: 25 -> 24): harness exit 1; failed checks: ['kat/count-keygen-512'] (expected marker: kat/count-keygen-512)
+
+RESULT: all 8 mutations DETECTED
+
+=== run_all.sh main pipeline: ALL STEPS PASSED ===

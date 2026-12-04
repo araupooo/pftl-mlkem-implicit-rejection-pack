@@ -1,0 +1,370 @@
+{
+  "acvp": {
+    "commit": "c719d09ba78c58c8a2083f0967c23fafb2e088bc",
+    "files": {
+      "ML-KEM-encapDecap-FIPS203_expectedResults.json": "47709884b4d8b462f5fa7de8b5f88a06b9a774e223c55f32c004351c65fcf122",
+      "ML-KEM-encapDecap-FIPS203_prompt.json": "ace9bd00814c71c9b1043438533c28c81f57b880d795ff1ab0d0b5a5edc2f29d",
+      "ML-KEM-keyGen-FIPS203_expectedResults.json": "f88e02c023e01202529f4701fcfd81426ba6a074c0d2a64df044fbadf01e170f",
+      "ML-KEM-keyGen-FIPS203_prompt.json": "41fba17a98bd1f1964b0aadc5ea0c719a25c2a147a953a8671e55a5008363fec"
+    },
+    "revision": "FIPS203",
+    "vsid": 42
+  },
+  "checks": {
+    "failed": 0,
+    "failed_ids": [],
+    "passed": 141,
+    "skipped": 0,
+    "total": 141
+  },
+  "crate": {
+    "crate_dk_hash_check": true,
+    "crate_ek_modulus_check": true,
+    "excerpt_sha256": "dd6e4797d30177bbc27f8dbb26f25b37f61beb1e797f08a5a6bdcc3faa4ae290",
+    "noncanonical_ek": {
+      "crate_accepts": false,
+      "spec_rejects": true
+    },
+    "tarball_sha256": "c8bdb6454f692ca2a2b45cd554c6828c639d7f9c968cf83a678899ec4443a280",
+    "version": "0.4.3"
+  },
+  "kat": {
+    "decap_classification": {
+      "ML-KEM-1024": {
+        "one_bit_last_byte": true,
+        "rejected": 5,
+        "rejected_tcids": [
+          97,
+          100,
+          102,
+          103,
+          105
+        ],
+        "valid": 5
+      },
+      "ML-KEM-512": {
+        "one_bit_last_byte": true,
+        "rejected": 5,
+        "rejected_tcids": [
+          76,
+          78,
+          79,
+          82,
+          83
+        ],
+        "valid": 5
+      },
+      "ML-KEM-768": {
+        "one_bit_last_byte": true,
+        "rejected": 5,
+        "rejected_tcids": [
+          87,
+          90,
+          91,
+          93,
+          95
+        ],
+        "valid": 5
+      }
+    },
+    "decapsulation": {
+      "ML-KEM-1024": {
+        "passed": 10,
+        "total": 10
+      },
+      "ML-KEM-512": {
+        "passed": 10,
+        "total": 10
+      },
+      "ML-KEM-768": {
+        "passed": 10,
+        "total": 10
+      }
+    },
+    "encapsulation": {
+      "ML-KEM-1024": {
+        "passed": 25,
+        "total": 25
+      },
+      "ML-KEM-512": {
+        "passed": 25,
+        "total": 25
+      },
+      "ML-KEM-768": {
+        "passed": 25,
+        "total": 25
+      }
+    },
+    "key_checks": {
+      "ML-KEM-1024": {
+        "passed": 20,
+        "total": 20
+      },
+      "ML-KEM-512": {
+        "passed": 20,
+        "total": 20
+      },
+      "ML-KEM-768": {
+        "passed": 20,
+        "total": 20
+      }
+    },
+    "keygen": {
+      "ML-KEM-1024": {
+        "passed": 25,
+        "total": 25
+      },
+      "ML-KEM-512": {
+        "passed": 25,
+        "total": 25
+      },
+      "ML-KEM-768": {
+        "passed": 25,
+        "total": 25
+      }
+    },
+    "total": 240,
+    "total_passed": 240
+  },
+  "kex": {
+    "classified": {
+      "ed25519_point": 1,
+      "monero_ecdh_info": 6,
+      "xwing_internal": 3
+    },
+    "hits": 10,
+    "unclassified": []
+  },
+  "params": {
+    "ML-KEM-1024": {
+      "du": 11,
+      "dv": 5,
+      "eta1": 2,
+      "eta2": 2,
+      "k": 4
+    },
+    "ML-KEM-512": {
+      "du": 10,
+      "dv": 4,
+      "eta1": 3,
+      "eta2": 2,
+      "k": 2
+    },
+    "ML-KEM-768": {
+      "du": 10,
+      "dv": 4,
+      "eta1": 2,
+      "eta2": 2,
+      "k": 3
+    }
+  },
+  "pin": {
+    "commit": "e1bdf889ee4fca04b5008b5d180a9f40c409411d",
+    "commit_short": "e1bdf889",
+    "head_verified": true,
+    "source_files": 16,
+    "source_files_total": 16,
+    "subject": "Orchard: fix two under-constrained circuit gates, behind an activation height (swap v5, private egress v3) (#497)"
+  },
+  "rejection": {
+    "deterministic": true,
+    "trials": [
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 0,
+        "parameter_set": "ML-KEM-512"
+      },
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 384,
+        "parameter_set": "ML-KEM-512"
+      },
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 767,
+        "parameter_set": "ML-KEM-512"
+      },
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 0,
+        "parameter_set": "ML-KEM-768"
+      },
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 544,
+        "parameter_set": "ML-KEM-768"
+      },
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 1087,
+        "parameter_set": "ML-KEM-768"
+      },
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 0,
+        "parameter_set": "ML-KEM-1024"
+      },
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 784,
+        "parameter_set": "ML-KEM-1024"
+      },
+      {
+        "deterministic": true,
+        "differs_from_sender": true,
+        "equals_rejection_key": true,
+        "offset": 1567,
+        "parameter_set": "ML-KEM-1024"
+      }
+    ],
+    "trials_passed": 9,
+    "trials_total": 9,
+    "wrong_length_rejected": true
+  },
+  "scan": {
+    "cases": [
+      {
+        "got": "Some",
+        "name": "valid-opens",
+        "passed": true,
+        "want": "Some"
+      },
+      {
+        "got": "None",
+        "name": "kem-ct-corrupt-byte0",
+        "passed": true,
+        "want": "None"
+      },
+      {
+        "got": "None",
+        "name": "kem-ct-corrupt-byte700",
+        "passed": true,
+        "want": "None"
+      },
+      {
+        "got": "None",
+        "name": "kem-ct-corrupt-byte1567",
+        "passed": true,
+        "want": "None"
+      },
+      {
+        "got": "None",
+        "name": "aead-tail-corrupt",
+        "passed": true,
+        "want": "None"
+      },
+      {
+        "got": "None",
+        "name": "wrong-key",
+        "passed": true,
+        "want": "None"
+      },
+      {
+        "got": "None",
+        "name": "wrong-coin",
+        "passed": true,
+        "want": "None"
+      },
+      {
+        "got": "None",
+        "name": "foreign-note",
+        "passed": true,
+        "want": "None"
+      }
+    ],
+    "deterministic": true,
+    "kem_corrupt_changes_aead_key": true,
+    "kem_corrupt_changes_ss": true,
+    "passed": 8,
+    "total": 8
+  },
+  "sizes": {
+    "ML-KEM-1024": {
+      "ct": 1568,
+      "dk": 3168,
+      "ek": 1568,
+      "ssk": 32
+    },
+    "ML-KEM-512": {
+      "ct": 768,
+      "dk": 1632,
+      "ek": 800,
+      "ssk": 32
+    },
+    "ML-KEM-768": {
+      "ct": 1088,
+      "dk": 2400,
+      "ek": 1184,
+      "ssk": 32
+    }
+  },
+  "source": {
+    "delivery_flips": 1,
+    "delivery_kem_ct_flips": 0,
+    "delivery_page": {
+      "outputs": 256,
+      "passes": 16,
+      "trials": 4096
+    },
+    "lines": {
+      "src/addr-encode": 17,
+      "src/cargo-fips203": 23,
+      "src/cargo-lock": 1460,
+      "src/delivery-corrupt": 33,
+      "src/go-decaps": 56,
+      "src/go-tryopen": 53,
+      "src/js-decap-call": 1756,
+      "src/js-decapwrap": 1742,
+      "src/js-keypair": 1430,
+      "src/js-legacy": 127,
+      "src/js-noble": 10,
+      "src/js-sealed-decap": 1768,
+      "src/js-sealed-tag": 1773,
+      "src/js-xwing-ct": 28,
+      "src/js-xwing-pk": 27,
+      "src/kdf-expand": 313,
+      "src/kdf-role": 27,
+      "src/keys-kem-label": 67,
+      "src/pay-derive-fn": 123,
+      "src/pay-dk-len": 33,
+      "src/pay-ek-len": 32,
+      "src/pay-encaps-seed": 153,
+      "src/pay-kem-seed": 47,
+      "src/pay-key-label": 136,
+      "src/pay-keygen": 66,
+      "src/pay-nonce-label": 137,
+      "src/pay-scan-fn": 87,
+      "src/pay-seal-fn": 142,
+      "src/pay-try-decaps": 96,
+      "src/pool-comment": 66,
+      "src/proto-header": 194,
+      "src/proto-wrap": 176,
+      "src/spec-xwing": 226,
+      "src/wallet-rescan": 393,
+      "src/wire-ct": 27,
+      "src/wire-ct2": 29,
+      "src/wire-env": 30,
+      "src/wire-pt": 28
+    },
+    "no_mlkem_hits": 0
+  },
+  "tables": {
+    "sizes_ok": true
+  }
+}

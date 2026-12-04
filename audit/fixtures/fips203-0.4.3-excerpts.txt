@@ -1,0 +1,192 @@
+fips203 0.4.3 source excerpts (the chain's ML-KEM dependency)
+===============================================================
+
+Crate: fips203 0.4.3 (crates.io)
+Tarball SHA-256: c8bdb6454f692ca2a2b45cd554c6828c639d7f9c968cf83a678899ec4443a280
+  (matches the workspace Cargo.lock:1460 checksum; verified 4 Dec 2026)
+Source: https://docs.rs/crate/fips203/0.4.3/source/src/{lib,ml_kem,helpers,byte_fns,types}.rs
+Excerpts below are verbatim copies of the cited line ranges.
+The harness (audit/run_audit.py run_crate_checks) asserts the
+marker strings in each excerpt; the full crate is NOT vendored.
+
+---------------------------------------------------------------
+EXCERPT 1: src/lib.rs:50-56 — constant-time claim
+---------------------------------------------------------------
+// Compress and Decompress on page 21                       --> helpers.rs
+//
+// The three security parameter sets are modules in this file with injected macro code that
+// connects them into the functionality in ml_kem.rs. Some of the 'obtuse' coding style is
+// driven by `clippy pedantic`. This code has been confirmed as constant-time (outside of
+// rho) via manual inspection,  ./fips203/dudect and ./fips203/ct_cm4 functionality (other
+// than the `validate_keypair_vartime()` functions).
+
+---------------------------------------------------------------
+EXCERPT 2: src/ml_kem.rs:100-135 — ML-KEM.Decaps_internal (Alg 18)
+  steps 2-12: k_bar = j(z, ct); conditional_assign; Ok in both branches
+---------------------------------------------------------------
+    // 2: ek_PKE ← dk[384·k : 768·k + 32]    ▷ extract PKE encryption key
+    let ek_pke = &dk[384 * K..768 * K + 32];
+
+    // 3: h ← dk[768·k + 32 : 768·k + 64]    ▷ extract hash of PKE encryption key
+    let h = &dk[768 * K + 32..768 * K + 64];
+
+    // 4: z ← dk[768·k + 64 : 768·k + 96]    ▷ extract implicit rejection value
+    let z = &dk[768 * K + 64..768 * K + 96];
+
+    // 5: m′ ← K-PKE.Decrypt(dk_PKE,c)
+    let m_prime = k_pke_decrypt::<K>(du, dv, dk_pke, ct)?;
+
+    // 6: (K′, r′) ← G(m′ ∥ h)
+    let (mut k_prime, r_prime) = g(&[&m_prime, h]);
+
+    // 7: K̄ ← J(z ∥ c, 32)
+    let k_bar = j(z.try_into().unwrap(), ct);
+
+    // 8: c′ ← K-PKE.Encrypt(ek_PKE , m′ , r′ )    ▷ re-encrypt using the derived randomness r′
+    let mut c_prime = [0u8; CT_LEN];
+    k_pke_encrypt::<K, ETA1_64, ETA2_64>(
+        du,
+        dv,
+        ek_pke,
+        &m_prime,
+        &r_prime,
+        &mut c_prime[0..ct.len()],
+    )?;
+
+    // 9:  if 𝑐 ≠ 𝑐 ′ then
+    // 10:   𝐾 ′ ← 𝐾̄    ▷ if ciphertexts do not match, “implicitly reject”
+    // 11: end if
+    k_prime.conditional_assign(&k_bar, ct.ct_ne(&c_prime));
+
+    // 12: return 𝐾 ′
+    Ok(SharedSecretKey(k_prime))
+
+---------------------------------------------------------------
+EXCERPT 3: src/ml_kem.rs:233-236 — Alg 21 doc comment
+---------------------------------------------------------------
+/// Algorithm 21 `ML-KEM.Decaps(c, dk)` on page 38.
+/// Uses the decapsulation key to produce a shared key from a ciphertext.
+/// Implements implicit rejection for invalid ciphertexts.
+///
+
+---------------------------------------------------------------
+EXCERPT 4: src/helpers.rs:188-196 — fn j (J = SHAKE256(z||c))
+---------------------------------------------------------------
+pub(crate) fn j(z: &[u8; 32], ct: &[u8]) -> [u8; 32] {
+    let mut hasher = Shake256::default();
+    hasher.update(z);
+    hasher.update(ct);
+    let mut reader = hasher.finalize_xof();
+    let mut result = [0u8; 32];
+    reader.read(&mut result);
+    result
+}
+
+---------------------------------------------------------------
+EXCERPT 5: src/lib.rs:240-280 — EncapsKey/DecapsKey try_from_bytes
+  EncapsKey: validates every decoded 12-bit coefficient is in [0, q-1]
+  (FIPS 203 §7.2 check #2, per the pg-36 comment in the code) by calling
+  byte_decode(12) with `?` — a failed range check propagates as Err.
+  DecapsKey: verifies h(ek) against the stored hash, and re-validates
+  the embedded ek via EncapsKey::try_from_bytes.
+---------------------------------------------------------------
+            fn try_from_bytes(ek: Self::ByteArray) -> Result<Self, &'static str> {
+                // Validation per pg 36 #2 "This check ensures that the integers encoded
+                // in the public key are in the valid range [0, 𝑞 − 1]". Note that
+                // accepting a byte array of fixed size, rather than a slice of varied
+                // size, addresses check #1.
+                for i in 0..K {
+                    let _ek_hat = byte_decode(12, &ek[384 * i..384 * (i + 1)])?;
+                }
+                Ok(EncapsKey { 0: ek })
+            }
+        }
+
+
+        impl SerDes for DecapsKey {
+            type ByteArray = [u8; DK_LEN];
+
+            fn into_bytes(self) -> Self::ByteArray { self.0 }
+
+            fn try_from_bytes(dk: Self::ByteArray) -> Result<Self, &'static str> {
+                // Validation per pg 31. Note that the two checks specify fixed sizes, and these
+                // functions take only byte arrays of correct size. Nonetheless, we take the
+                // opportunity to validate the ek and h(ek).
+                let len_ek_pke = 384 * K + 32;
+                let len_dk_pke = 384 * K;
+                let ek = &dk[len_dk_pke..len_dk_pke + EK_LEN];
+                let _res =
+                    EncapsKey::try_from_bytes(ek.try_into().map_err(|_| "Malformed encaps key")?)?;
+                ensure!(
+                    h(ek) == dk[(len_dk_pke + len_ek_pke)..(len_dk_pke + len_ek_pke + 32)],
+                    "Encaps hash wrong"
+                );
+                Ok(DecapsKey { 0: dk })
+            }
+        }
+
+
+        impl SerDes for CipherText {
+            type ByteArray = [u8; CT_LEN];
+
+            fn into_bytes(self) -> Self::ByteArray { self.0 }
+
+
+---------------------------------------------------------------
+EXCERPT 6: src/byte_fns.rs:73-110 — byte_decode (Alg 6)
+  Masks d bits and stores them via Z::set_u16, then validates every
+  decoded integer is below q for d=12 (ensure! at :107-108) — an
+  out-of-range coefficient returns Err, it is not silently accepted.
+---------------------------------------------------------------
+pub(crate) fn byte_decode(d: u32, bytes_b: &[u8]) -> Result<[Z; 256], &'static str> {
+    let mut integers_f = [Z::default(); 256];
+    debug_assert_eq!(bytes_b.len(), 32 * d as usize, "Alg 6: bytes len is not 32 * d");
+
+    // temp acts as a bit buffer that we gradually fill and extract d-bit integers from
+    let mut temp = 0u32;
+    // track how many valid bits are currently in temp
+    let mut bit_index = 0;
+    // track where we're writing in the output integer array
+    let mut int_index = 0;
+
+    // Process each byte into d-bit integers
+    for byte in bytes_b {
+        // Accumulate bits into temp buffer
+        temp |= u32::from(*byte) << bit_index;
+        bit_index += 8;
+
+        // Extract complete d-bit integers whenever possible
+        #[allow(clippy::cast_possible_truncation)]
+        while bit_index >= d {
+            // Mask off d bits and convert to Z type
+            let mut z = Z::default();
+            z.set_u16((temp & ((1 << d) - 1)) as u16);
+            integers_f[int_index] = z;
+
+            // Remove the extracted bits from temp and update counters
+            bit_index -= d;
+            temp >>= d;
+            int_index += 1;
+        }
+    }
+
+    debug_assert_eq!(int_index, integers_f.len(), "Alg 6: left over integers");
+
+    // Verify all integers are within valid range for the given bit width
+    let m = if d < 12 { 1 << d } else { u32::from(Q) };
+    ensure!(integers_f.iter().all(|e| e.get_u32() < m), "Alg 6: integers out of range");
+    Ok(integers_f)
+}
+
+---------------------------------------------------------------
+EXCERPT 7: src/types.rs:36 — Z::set_u16 stores the raw value
+---------------------------------------------------------------
+pub(crate) struct Z(pub(crate) u16);
+
+
+#[allow(clippy::inline_always)]
+impl Z {
+    pub(crate) fn get_u32(self) -> u32 { u32::from(self.0) }
+
+    pub(crate) fn set_u16(&mut self, a: u16) { self.0 = a }
+

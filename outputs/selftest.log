@@ -1,0 +1,59 @@
+=== mlkem implicit-rejection harness self-tests ===
+  PASS ntt round-trip (random poly)
+  PASS ntt(constant 1) is [1,0,1,0,...] (incomplete NTT)
+  PASS ntt_inv(ntt(constant 1)) is constant 1
+  PASS byte_encode/decode round-trip d=1
+  PASS byte_encode/decode round-trip d=4
+  PASS byte_encode/decode round-trip d=5
+  PASS byte_encode/decode round-trip d=10
+  PASS byte_encode/decode round-trip d=11
+  PASS byte_encode/decode round-trip d=12
+  PASS byte_decode(12) reduces mod q
+  PASS compress(decompress(y)) == y for d=1
+  PASS compress(decompress(y)) == y for d=4
+  PASS compress(decompress(y)) == y for d=5
+  PASS compress(decompress(y)) == y for d=10
+  PASS compress(decompress(y)) == y for d=11
+  PASS compress(0) == 0 and decompress(0) == 0
+  PASS ML-KEM-512 encaps/decaps round-trip
+  PASS ML-KEM-512 ek/dk lengths match FIPS 203 Table 3
+  PASS ML-KEM-512 ek_valid and dk_valid accept the fresh keys
+  PASS ML-KEM-512 corrupted ct -> J(z||c') != sender K
+  PASS ML-KEM-512 rejection key is deterministic
+  PASS ML-KEM-512 ek_valid rejects a non-canonical ek
+  PASS ML-KEM-512 dk_valid rejects a corrupted stored hash
+  PASS ML-KEM-768 encaps/decaps round-trip
+  PASS ML-KEM-768 ek/dk lengths match FIPS 203 Table 3
+  PASS ML-KEM-768 ek_valid and dk_valid accept the fresh keys
+  PASS ML-KEM-768 corrupted ct -> J(z||c') != sender K
+  PASS ML-KEM-768 rejection key is deterministic
+  PASS ML-KEM-768 ek_valid rejects a non-canonical ek
+  PASS ML-KEM-768 dk_valid rejects a corrupted stored hash
+  PASS ML-KEM-1024 encaps/decaps round-trip
+  PASS ML-KEM-1024 ek/dk lengths match FIPS 203 Table 3
+  PASS ML-KEM-1024 ek_valid and dk_valid accept the fresh keys
+  PASS ML-KEM-1024 corrupted ct -> J(z||c') != sender K
+  PASS ML-KEM-1024 rejection key is deterministic
+  PASS ML-KEM-1024 ek_valid rejects a non-canonical ek
+  PASS ML-KEM-1024 dk_valid rejects a corrupted stored hash
+  PASS AES-256 FIPS 197 block vector
+  PASS GCM empty plaintext tag (NIST)
+  PASS GCM 16 zero bytes (NIST)
+  PASS GCM decrypt round-trip
+  PASS GCM decrypt rejects a bad tag
+  PASS HMAC-SHA-384 RFC 4231 test case 1
+  PASS derive_aead_key_nonce is deterministic
+  PASS derive_aead_key_nonce binds the KEM ciphertext
+  PASS derive_aead_key_nonce binds the shared secret
+  PASS coin_commit is deterministic, 48 bytes
+  PASS coin_commit changes with the value
+  PASS find_line returns the first match (1-based)
+  PASS find_line returns None when absent
+  PASS find_all_lines lists every match
+  PASS read_head_sha missing .git -> None
+  PASS read_head_sha detached HEAD
+  PASS read_head_sha branch ref (loose)
+  PASS read_head_sha branch ref (packed-refs)
+  PASS read_head_sha other SHA is returned as-is
+
+RESULT: all 56 self-tests PASSED

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PFTL ML-KEM Implicit-Rejection Evidence Pack</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2em auto; padding: 0 1em; line-height: 1.5; }
+h1 { font-size: 1.6em; } h2 { font-size: 1.2em; margin-top: 1.5em; }
+table { border-collapse: collapse; margin: 1em 0; }
+td, th { border: 1px solid #ccc; padding: 0.3em 0.6em; text-align: right; }
+td:first-child, th:first-child { text-align: left; }
+.warn { background: #fff8e1; border-left: 4px solid #f9a825; padding: 0.6em 1em; }
+code { background: #f2f2f2; padding: 0 0.3em; }
+</style>
+</head>
+<body>
+<h1>PFTL ML-KEM Implicit-Rejection Evidence Pack</h1>
+<p>Does the chain's ML-KEM use decapsulate with implicit rejection
+exactly as FIPS 203 §6.3 requires — and where is the deployed path
+untested?
+<strong>Every finding below is located in the pinned source
+(postfiatl1v2 @ e1bdf889) by a reproducible, deterministic,
+stdlib-only harness.</strong> All 141 harness checks PASSED
+(0 failed, 0 skipped); all 56 audit self-tests PASSED; all 8
+mutation tests DETECTED. Method: the harness validates a pure-Python
+ML-KEM model against ACVP vectors and statically inspects pinned call
+sites; it does not execute the chain's Rust/JS, so the trial and scan
+results below are model results, not deployed behavior.</p>
+
+<div class="warn"><strong>Headline finding: no identified in-tree test
+flips a byte inside the KEM ciphertext of a recipient-valid envelope, or
+asserts the returned rejection key.</strong> The existing tests corrupt
+only the AEAD tail — no in-tree test flips a byte inside the 1568-byte
+KEM ciphertext of a recipient-valid envelope. The
+top remediation (R1) is to add KEM-ciphertext-corruption coverage to
+delivery.rs and the Go verifier tests.</div>
+
+<h2>Findings</h2>
+<ul>
+<li>ML-KEM is used in exactly two subsystems, both off-consensus:
+shielded payments (ML-KEM-1024, Rust fips203 0.4.3) and X-Wing
+message envelopes (ML-KEM-768, JS @noble/post-quantum 0.7.1). No
+ML-KEM symbol occurs in consensus, network, crypto_provider, or
+programs (0 hits).</li>
+<li>240 ACVP cases match (75 keyGen, 75 encapsulation, 30
+decapsulation, 60 key checks) against the pack's own pure-Python
+ML-KEM implementation. Each decapsulation VAL group mixes 5 valid
+vectors with 5 implicitly-rejected ones (5 valid + 5
+implicitly-rejected per parameter set); the rejected vectors differ
+from the re-encryption of the decrypted message by exactly one bit
+in the last byte.</li>
+<li>9/9 corrupted-ciphertext trials return Kbar == J(z‖c'), Kbar !=
+K, deterministically. 8/8 scan cases pass: a valid envelope opens; a
+KEM-ciphertext-corrupted envelope returns None at bytes 0, 700, and
+1567; an AEAD-tail-corrupted envelope returns None; wrong key, wrong
+coin, and a foreign note all return None (indistinguishable).</li>
+<li>The delivery.rs gap: the only corruption the existing tests
+exercise is the AEAD tail — delivery.rs flips exactly 1 byte (the
+last envelope byte) and never flips a byte inside the 1568-byte KEM
+ciphertext. Its page test runs 256 outputs x 16 passes = 4096 trials,
+all None.</li>
+<li>The crate DOES perform the FIPS 203 §7.2 modulus check: fips203 0.4.3
+EncapsKey::try_from_bytes calls byte_decode(12, ...) with ? propagation
+and byte_decode validates every coefficient below q, so a non-canonical ek
+(first 12-bit coefficient 4095 ≥ 3329) is rejected with Err. The dk hash
+check IS performed. What is missing is an in-tree test asserting the seal
+path rejects a non-canonical ek (R3, LOW).</li>
+<li>No standalone Diffie-Hellman call was found by the pack's symbol search
+in the inventoried trees: 10 X25519/ECDH
+hits, all classified (3 X-Wing internal, 6 Monero EcdhInfo, 1 Ed25519
+point handling); 0 Diffie-Hellman calls (not a full transport audit). Both ML-KEM uses are
+one-way, static-key, per-message/note encapsulations with no rotation
+for shielded stealth keys (message keys rotate by epoch) and no forward secrecy.</li>
+<li>Zeroization is split: payment.rs and keys.rs contain no Zeroize
+usage, while unified_kdf.rs stores scan_kem_seed as Zeroizing.</li>
+<li>4 UNTESTABLE claims (C44, C45, C46, C47): live-devnet exercise of
+try_scan_output, RNG approval status, the RustCrypto ml-kem API, and
+the @noble/post-quantum internals are not verifiable from the pinned
+source.</li>
+</ul>
+
+<h2>Contents</h2>
+<ul>
+<li><code>research/research-report.md</code> — the research-first
+report: the ML-KEM inventory, the implicit-rejection path, the FIPS
+203 anchors, the failure modes, the published baselines (fips203
+0.4.3, Go crypto/mlkem, BoringSSL, X-Wing draft-10, Signal PQXDH),
+the ACVP KAT sources, the key-exchange inventory, and the unverified
+items.</li>
+<li><code>audit/</code> — <code>parameters.py</code> (pin, ACVP pin,
+EXPECTED tables, the 16-file source inventory), <code>mlkem.py</code>
+(the pure-Python ML-KEM implementation), <code>aesgcm.py</code>,
+<code>run_audit.py</code> (the 141-check harness),
+<code>selftest.py</code> (56 self-tests),
+<code>kat_vectors/</code> (240 ACVP cases),
+<code>fixtures/fips203-0.4.3-excerpts.txt</code>.</li>
+<li><code>outputs/</code> — <code>results.json</code>,
+<code>inventory.txt</code>, <code>provenance.json</code>,
+<code>selftest.log</code>, <code>audit.log</code> (all
+deterministic), <code>run_all_console.txt</code>,
+<code>clean_reproduce.log</code>.</li>
+<li><code>reports/</code> — <code>inventory.md</code>,
+<code>gap-analysis.md</code> (12 gaps),
+<code>failure-modes.md</code> (8 failure modes),
+<code>remediation-guide.md</code> (8 severity-ranked remediations),
+<code>claim-index.md</code> (47 claims with machine-checked output
+pointers).</li>
+<li><code>scripts/</code> — <code>run_all.sh</code>,
+<code>sync_narrative.py</code>, <code>check_narrative.py</code>,
+<code>check_claims.py</code>, <code>make_manifests.sh</code>,
+<code>verify_digests.sh</code>, <code>mutation_tests.py</code>,
+<code>clean_reproduce.sh</code>.</li>
+</ul>
+
+<h2>Reproduce</h2>
+<pre>bash scripts/run_all.sh          # full pipeline (needs a checkout at the pin)
+bash scripts/clean_reproduce.sh  # fresh-copy proof
+python3 scripts/mutation_tests.py
+sh scripts/verify_digests.sh</pre>
+<p>The harness reads the pinned checkout from
+<code>MLKEM_SOURCE_DIR</code>, else <code>.source/postfiatl1v2</code>,
+else <code>/tmp/pftl1v2</code>. Obtain the checkout first (the
+operator or CI performs the clone; <code>run_all.sh</code> never
+clones by itself). If <code>/tmp</code> is full, set
+<code>MLKEM_TMPDIR</code> to a scratch directory with room before
+running <code>clean_reproduce.sh</code>.</p>
+</body>
+</html>
